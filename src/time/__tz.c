@@ -288,9 +288,10 @@ static size_t scan_trans(long long t, int local, size_t *alt)
 	}
 
 	/* First and last entry are special. First means to use lowest-index
-	 * non-DST type. Last means to apply POSIX-style rule if available. */
+	 * non-DST type. Last means to apply POSIX-style rule if available.
+	 * Check for t before the first transition before checking for the
+	 * last entry, since with only one transition they are the same. */
 	n = (index-trans)>>scale;
-	if (a == n-1) return -1;
 	if (a == 0) {
 		x = zi_read32(trans);
 		if (scale == 3) x = x<<32 | zi_read32(trans + 4);
@@ -308,6 +309,7 @@ static size_t scan_trans(long long t, int local, size_t *alt)
 			return j/6;
 		}
 	}
+	if (a == n-1) return -1;
 
 	/* Try to find a neighboring opposite-DST-status rule. */
 	if (alt) {
